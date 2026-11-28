@@ -24,7 +24,7 @@ bool CampusGraph::addBuilding(const std::string& buildingName, std::string& erro
 	return true;
 }
 
-// 
+// Returns the index of a building (trimmed, case-insensitive), or -1 if not found.
 int CampusGraph::findBuilding(const std::string& buildingName) const {
 	std::string trimmedName = trim(buildingName);
 	for (size_t i = 0; i < buildings.size(); ++i) {
@@ -35,7 +35,7 @@ int CampusGraph::findBuilding(const std::string& buildingName) const {
 	return -1; // Building not found
 }
 
-// 
+// Returns the stored spelling of the building at an index.
 const std::string& CampusGraph::getBuildingName(int index) const {
 	if (index < 0 || index >= static_cast<int>(buildings.size())) {
 		throw std::out_of_range("Index out of range");
@@ -43,7 +43,6 @@ const std::string& CampusGraph::getBuildingName(int index) const {
 	return buildings[index];
 }
 
-// 
 // Adds an undirected connection between two existing buildings.
 // Rejects empty names, unknown buildings, self-connections, and duplicates
 // (including reversed ones). Counts the connection once. On failure, fills 'error'.
@@ -82,7 +81,7 @@ bool CampusGraph::addConnection(const std::string& building1, const std::string&
 	return true;
 }
 
-// 
+// Returns the number of neighbors of a building, or -1 if it is unknown.
 int CampusGraph::getDegree(const std::string& buildingName) const {
 	int index = findBuilding(buildingName);
 	if (index == -1) {
@@ -91,16 +90,17 @@ int CampusGraph::getDegree(const std::string& buildingName) const {
 	return static_cast<int>(adjacencyList[index].size());
 }
 
-// 
+// Returns the number of buildings.
 int CampusGraph::buildingCount() const {
 	return static_cast<int>(buildings.size());
 }
 
+// Returns the number of undirected connections (each counted once).
 int CampusGraph::numConnections() const {
 	return connectionCount;
 }
 
-// 
+// Prints each building in insertion order with its neighbors in neighbor order.
 void CampusGraph::display() const {
 	if (buildings.empty()) {
 		std::cout << "No buildings are loaded." << std::endl;
@@ -121,7 +121,7 @@ void CampusGraph::display() const {
 	}
 }
 
-// 
+// Prints total buildings, total connections, and every building's degree.
 void CampusGraph::displayCountsAndDegrees() const {
 	std::cout << "Total buildings: " << buildingCount() << std::endl;
 	std::cout << "Total connections: " << numConnections() << std::endl;
@@ -130,32 +130,135 @@ void CampusGraph::displayCountsAndDegrees() const {
 	}
 }
 
-// 
-void CampusGraph::bfsReachable(const std::string& startBuilding) const {
-	int startIndex = findBuilding(startBuilding);
-	if (startIndex == -1) {
-		std::cout << "Error: Starting building does not exist." << std::endl;
-		return;
-	}
+// ===================== BFS (new / changed) =====================================
+
+// Runs one BFS from startIndex. A building is marked visited when it is added to
+// the queue (not when removed), and neighbors are scanned in insertion order, so
+// visit order, distances, and parents are deterministic.
+CampusGraph::BfsResult CampusGraph::bfsFrom(int startIndex) const {
+	BfsResult result;
+	result.distance.assign(buildings.size(), -1);
+	result.parent.assign(buildings.size(), -1);
+
 	std::vector<bool> visited(buildings.size(), false);
-	std::vector<int> distance(buildings.size(), 0);
 	std::queue<int> q;
 	q.push(startIndex);
 	visited[startIndex] = true;
-	int reachableCount = 0;
-	int currentIndex = startIndex;
+	result.distance[startIndex] = 0;
+
 	while (!q.empty()) {
-		currentIndex = q.front();
+		int current = q.front();
 		q.pop();
-		std::cout << buildings[currentIndex] << " (Distance: " << distance[currentIndex] << ")" << std::endl;
-		reachableCount++;
-		for (int neighbor : adjacencyList[currentIndex]) {
+		result.order.push_back(current);
+		for (int neighbor : adjacencyList[current]) {
 			if (!visited[neighbor]) {
 				visited[neighbor] = true;
-				distance[neighbor] = distance[currentIndex] + 1;
+				result.distance[neighbor] = result.distance[current] + 1;
+				result.parent[neighbor] = current;
 				q.push(neighbor);
 			}
 		}
 	}
-	std::cout << "Reachable: " << reachableCount << " of " << buildingCount() << std::endl;
+	return result;
+}
+
+// Prints every building reachable from the start in BFS visit order with its
+// distance, then "Reachable: X of Y". The start counts as reachable.
+void CampusGraph::bfsReachable(const std::string& startBuilding) const {
+	int startIndex = findBuilding(startBuilding);
+	if (startIndex == -1) {
+		std::cout << "Error: starting building '" << trim(startBuilding) << "' does not exist." << std::endl;
+		return;
+	}
+
+	BfsResult result = bfsFrom(startIndex);
+	for (int index : result.order) {
+		std::cout << buildings[index] << " (Distance: " << result.distance[index] << ")" << std::endl;
+	}
+	std::cout << "Reachable: " << result.order.size() << " of " << buildingCount() << std::endl;
+}
+
+// Prints a fewest-connections path using the parent links from bfsFrom.
+// Ties follow neighbor insertion order because parents are set at enqueue time.
+void CampusGraph::shortestPath(const std::string& startBuilding, const std::string& destBuilding) const {
+	int startIndex = findBuilding(startBuilding);
+	int destIndex = findBuilding(destBuilding);
+
+	// Identify every unknown building, then return to the menu.
+	if (startIndex == -1 || destIndex == -1) {
+		if (startIndex == -1) {
+			std::cout << "Error: starting building '" << trim(startBuilding) << "' does not exist." << std::endl;
+		}
+		if (destIndex == -1) {
+			std::cout << "Error: destination building '" << trim(destBuilding) << "' does not exist." << std::endl;
+		}
+		return;
+	}
+
+	BfsResult result = bfsFrom(startIndex);
+	if (result.distance[destIndex] == -1) {
+		std::cout << "No path exists between " << buildings[startIndex]
+			<< " and " << buildings[destIndex] << "." << std::endl;
+		return;
+	}
+
+	// Walk parents back from the destination, then print start -> destination.
+	std::vector<int> path;
+	for (int at = destIndex; at != -1; at = result.parent[at]) {
+		path.push_back(at);
+	}
+	for (size_t i = path.size(); i > 0; --i) {
+		std::cout << buildings[path[i - 1]] << std::endl;
+	}
+	std::cout << "Number of connections: " << result.distance[destIndex] << std::endl;
+}
+
+// Counts connected components: run BFS from each building not yet reached.
+// An isolated building is a component by itself.
+int CampusGraph::countComponents() const {
+	std::vector<bool> seen(buildings.size(), false);
+	int components = 0;
+	for (size_t i = 0; i < buildings.size(); ++i) {
+		if (seen[i]) continue;
+		components++;
+		BfsResult result = bfsFrom(static_cast<int>(i));
+		for (int index : result.order) {
+			seen[index] = true;
+		}
+	}
+	return components;
+}
+
+// Prints the graph connectivity report (RPT-2), all computed from the loaded graph.
+void CampusGraph::displayConnectivityReport() const {
+	if (buildings.empty()) {
+		std::cout << "No buildings are loaded." << std::endl;
+		std::cout << "Total buildings: 0" << std::endl;
+		std::cout << "Total connections: 0" << std::endl;
+		std::cout << "Connected components: 0" << std::endl;
+		return;
+	}
+
+	size_t maxDegree = 0;
+	for (const auto& neighbors : adjacencyList) {
+		if (neighbors.size() > maxDegree) maxDegree = neighbors.size();
+	}
+
+	std::string highest, isolated;
+	for (size_t i = 0; i < buildings.size(); ++i) {
+		if (adjacencyList[i].size() == maxDegree) {
+			if (!highest.empty()) highest += ", ";
+			highest += buildings[i];
+		}
+		if (adjacencyList[i].empty()) {
+			if (!isolated.empty()) isolated += ", ";
+			isolated += buildings[i];
+		}
+	}
+
+	std::cout << "Total buildings: " << buildingCount() << std::endl;
+	std::cout << "Total connections: " << numConnections() << std::endl;
+	std::cout << "Highest degree (" << maxDegree << "): " << highest << std::endl;
+	std::cout << "Isolated buildings: " << (isolated.empty() ? "None" : isolated) << std::endl;
+	std::cout << "Connected components: " << countComponents() << std::endl;
 }

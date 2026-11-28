@@ -11,12 +11,7 @@ void runMenu(FacilityDatabase& db, CampusGraph& graph, DepartmentTree& tree);
 void handleAddDepartment(DepartmentTree& tree);
 void handleSearchDepartment(const DepartmentTree& tree);
 void handleBfsReachable(const CampusGraph& graph);
-
-void runMenu(
-    FacilityDatabase& db,
-    CampusGraph& graph,
-    DepartmentTree& tree
-);
+void handleShortestPath(const CampusGraph& graph);
 
 #endif
 

@@ -177,8 +177,9 @@ Planned for Final: Add menu options for facility name search, category search, a
 ## Campus Graph (`CampusGraph.h`, `CampusGraph.cpp`)
 
 **Purpose:** Stores campus buildings and the walkways between them as an
-undirected, unweighted graph. It supports display, counts and degrees, and
-Breadth-First Search (BFS) reachability.
+undirected, unweighted graph. It supports display, counts and degrees,
+Breadth-First Search (BFS) reachability, shortest path, and the graph
+connectivity report.
 
 **Representation:** An adjacency list built from parallel vectors.
 - `buildings` (`std::vector<std::string>`) holds building names in insertion order.
@@ -191,37 +192,68 @@ Both vectors grow together, so they always have the same length. Neighbors are
 never sorted, so BFS order follows connection insertion order.
 
 **Why an adjacency list:** It grows dynamically (no fixed limits), keeps insertion
-order, and lets BFS work with simple integer indices.
+order, and lets BFS work with simple integer indices. The same graph is used for
+display, statistics, BFS, shortest path, and the connectivity report.
 
 **Main functions:**
 
 | Function | Description |
 |---|---|
-| `addBuilding(name)` | Trims the name, rejects empty or duplicate names (case-insensitive), keeps the first spelling. Returns "" on success or a rejection reason. |
-| `addConnection(a, b)` | Rejects unknown buildings, self-connections, and duplicates (including reversed). Updates both endpoints and counts the connection once. Returns "" on success or a reason. |
+| `addBuilding(name, error)` | Trims the name, rejects empty or duplicate names (case-insensitive), keeps the first spelling. Returns `true` on success, or `false` with the reason in `error`. |
+| `addConnection(a, b, error)` | Rejects empty names, unknown buildings, self-connections, and duplicates (including reversed). Updates both endpoints and counts the connection once. Returns `true`, or `false` with the reason in `error`. |
 | `findBuilding(name)` | Case-insensitive, trimmed lookup. Returns the index, or -1 if not found. |
 | `getBuildingName(index)` | Returns the stored spelling of a building. |
 | `getDegree(name)` | Returns the number of neighbors, or -1 if the building is unknown. |
 | `buildingCount()`, `numConnections()` | Totals. |
-| `display()` | Prints each building with its neighbors, or "(no connections)". |
-| `displayCountsAndDegrees()` | Prints total buildings, total connections, and every degree. |
-| `bfsReachable(start)` | BFS using a queue and a visited structure (marked when enqueued). Prints reachable buildings in visit order with distances, then "Reachable: X of Y". |
+| `display()` | Prints each building with its neighbors, or "(no connections)". Prints a message if there are no buildings. |
+| `displayCountsAndDegrees()` | Prints total buildings, total connections, and every building's degree. |
+| `bfsReachable(start)` | BFS using a queue and a visited structure (marked when enqueued). Prints reachable buildings in visit order with distances, then "Reachable: X of Y". An unknown start prints an error. |
+| `shortestPath(start, destination)` **[confirm]** | BFS with a parent vector. The path is rebuilt from the destination back to the start and reversed. Prints one building per line and the number of connections. Handles same start and destination (0 connections), unknown buildings, and no path. Ties follow neighbor insertion order. |
+| `connectivityReport()` **[confirm]** | Prints total buildings and connections, every building tied for highest degree, isolated buildings (or None), and the number of connected components (one BFS per unvisited building). |
 
-**Planned for Final:** shortest path (BFS with parent tracking) and the graph
-connectivity report.
+**BFS design:** A `std::queue<int>` holds buildings waiting to be visited and a
+visited vector prevents revisits. A building is marked visited when it is added
+to the queue, not when it is removed. A `distance` vector stores each building's
+number of connections from the start (the start is 0). **[confirm: update if BFS
+was moved into a shared helper]**
 
-##s Utils (`Utils.h`, `Utils.cpp`)
+## File Loading: Buildings and Connections (`FileLoader.h`, `Fileloader.cpp`)
+
+**Purpose:** `loadBuildings(path, graph)` reads `buildings.txt` and
+`loadConnections(path, graph)` reads `connections.txt`.
+
+- Each file is read with `getline`. The line number counts every line, including
+  blank and comment lines, so warnings match the file.
+- Blank lines and comment lines (first non-whitespace character is `#`) are skipped.
+- Each line is split on `|`. Buildings need exactly 1 field and connections need
+  exactly 2. Fields are trimmed, which also removes the `\r` from Windows line endings.
+- `CampusGraph` enforces the remaining rules: empty names, duplicate buildings,
+  unknown buildings, self-connections, and duplicate or reversed connections.
+- Every rejected record prints a warning with filename, line number, and reason.
+- A file that cannot be opened prints an error naming the file and is treated as empty.
+- A summary line with the accepted and rejected counts is printed after each file.
+
+**Shared helpers (used by all four loaders):** `openDataFile`, `printWarning`,
+and `printLoadSummary`.
+
+**Menu options:** View campus graph, Display graph counts and degrees, and Find
+reachable buildings (BFS) in Milestone 1. Shortest path and the connectivity
+report are added in the Final menu.
+
+## Utils (`Utils.h`, `Utils.cpp`)
 
 **Purpose:** Shared text helpers used by every module so that trimming and
 case handling behave the same everywhere.
 
 | Function | Description |
 |---|---|
-| `trim(s)` | Removes spaces, tabs, `\r`, and `\n` from both ends. Internal spaces are preserved. |
-| `toUpper(s)` | Returns an uppercase copy of the string. |
+| `trim(str)` | Removes spaces, tabs, `\r`, and `\n` from both ends. Internal spaces are preserved. |
+| `toUpperCase(str)` | Returns an uppercase copy of the string. |
 | `equalsIgnoreCase(a, b)` | Case-insensitive comparison (does not trim). |
 | `split(str, delimiter)` | Splits a line on the delimiter and keeps empty fields so loaders can detect bad field counts. |
-| `isBlankOrComment(line)` | True if the line is blank or its first non-whitespace character is `#`. |
+| `isCommentOrBlank(line)` | True if the line is blank or its first non-whitespace character is `#`. |
+| `normalizeId(id)` | Trims an ID and converts it to uppercase. |
+| `isValidFacilityId(id)` | True if a normalized ID is `F` followed by exactly three digits. |
 
 # | Section C: Derick Ohonbamu |
 ## Department Tree (`DepartmentNode.h`, `DepartmentTree.h`, `DepartmentTree.cpp`)

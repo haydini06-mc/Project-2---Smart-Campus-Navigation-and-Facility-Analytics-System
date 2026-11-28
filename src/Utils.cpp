@@ -14,7 +14,7 @@ std::string trim(const std::string& str) {
 std::string toUpperCase(const std::string& str) {
     std::string result = str;
     for (char& c : result) {
-        c = std::toupper(c);
+        c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     }
     return result;
 }
