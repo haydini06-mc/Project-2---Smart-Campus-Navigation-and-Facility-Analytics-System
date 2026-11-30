@@ -22,17 +22,41 @@ TEST DATA RUN COMMANDS
 ---- MEMBER B TESTS: data folders -----------------------------
 
 Run these with no folder argument. The last 0 exits the menu.
+Final menu numbers used below: 5 = View campus graph, 6 = Counts and degrees,
+7 = BFS reachability, 8 = Shortest path, 17 = Graph connectivity report.
+
     B1   ./campus
-    B9   printf "3\n0\n" | ./campus
-    B10  printf "4\n0\n" | ./campus
-    B11  printf "5\nLibrary\n0\n" | ./campus
-    B12  printf "5\nObservatory\n0\n" | ./campus
-    B13  printf "5\nNarnia\n0\n" | ./campus
-    B14  printf "5\n\n0\n" | ./campus
-    B15  printf "5\n  student union  \n0\n" | ./campus
-    B17  printf "5\nNarnia\n5\nLibrary\n0\n" | ./campus
+    B9   printf "5\n0\n" | ./campus
+    B10  printf "6\n0\n" | ./campus
+    B11  printf "7\nLibrary\n0\n" | ./campus
+    B12  printf "7\nObservatory\n0\n" | ./campus
+    B13  printf "7\nNarnia\n0\n" | ./campus
+    B14  printf "7\n\n0\n" | ./campus
+    B15  printf "7\n  student union  \n0\n" | ./campus
+    B17  printf "7\nNarnia\n7\nLibrary\n0\n" | ./campus
+
+
+---- MEMBER B TESTS (Final): shortest path and connectivity report -----
+ 
+    B18  Library to Engineering Building (3 connections)
+         printf "8\nLibrary\nEngineering Building\n0\n" | ./campus
+    B19  Library to Gym, tie: path goes through Student Union (2 connections)
+         printf "8\nLibrary\nGym\n0\n" | ./campus
+    B20  Start equals destination (prints Library, 0 connections)
+         printf "8\nLibrary\nLibrary\n0\n" | ./campus
+    B21  No path (Library to Observatory)
+         printf "8\nLibrary\nObservatory\n0\n" | ./campus
+    B22  Unknown start
+         printf "8\nNarnia\nGym\n0\n" | ./campus
+    B23  Unknown destination
+         printf "8\nLibrary\nMordor\n0\n" | ./campus
+    B24  Both unknown (both are named)
+         printf "8\nNarnia\nMordor\n0\n" | ./campus
+    B25  Connectivity report, sample data (Student Union highest, Observatory isolated, 2 components)
+         printf "17\n0\n" | ./campus
 
 ---- MEMBER B TESTS: test folders -----------------------------
+
     B2     ./campus testdata/case1_fields
     B3     ./campus testdata/case2_missing_connections
     B4     ./campus testdata/case3_dup_buildings

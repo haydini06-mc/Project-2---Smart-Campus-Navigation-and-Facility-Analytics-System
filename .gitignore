@@ -361,3 +361,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ---- g++ / CELL build output (Project 2) ----
+/campus
+campus.exe
+*.o
+*.exe
+*.out
+output.txt
