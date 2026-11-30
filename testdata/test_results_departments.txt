@@ -1,0 +1,123 @@
+# Format: test number | description | input | expected result | actual result | pass/fail
+# Fill in ACTUAL and PASS/FAIL after running ./campus. Folders are in testdata/.
+# Menu numbers below are the Final menu (9-15); the M1 menu uses 6-9.
+----------------------------------------------------------------------------------------------------
+D-01 [M1] Load valid departments.txt
+  Input:    ./campus            (data/departments.txt)
+  Expected: "Loaded departments.txt: 7 accepted, 0 rejected."
+  Actual:   
+  Result:   
+D-02 [M1] Display hierarchy of the sample tree (option 11)
+  Input:    option 11
+  Expected: University / 4-space College of Engineering / 8-space Computer Science,
+            Electrical Engineering / 4-space College of Science / 8-space Mathematics, Physics
+  Actual:   
+  Result:   
+D-03 [M1] Empty tree, add root without a parent prompt
+  Input:    ./campus testdata/tree_empty ; option 9 ; name "Campus"
+  Expected: Load summary 0 accepted, 0 rejected. Display says tree is empty.
+            Add asks only for a name, then "Added root department 'Campus'."
+  Actual:   
+  Result:   
+D-04 [M1] Root-only tree
+  Input:    ./campus testdata/tree_root_only ; options 11, 15
+  Expected: Hierarchy shows only University. Stats: 1 department, 1 leaf, height 0.
+  Actual:   
+  Result:   
+D-05 [M1] Search the root, mixed case and extra spaces
+  Input:    option 10 ; "  university "
+  Expected: Department: University, Parent: None, Direct children: 2, Depth: 0
+  Actual:   
+  Result:   
+D-06 [M1] Search a non-root department
+  Input:    option 10 ; "PHYSICS"
+  Expected: Department: Physics, Parent: College of Science, Direct children: 0, Depth: 2
+  Actual:   
+  Result:   
+D-07 [M1] Search a missing department
+  Input:    option 10 ; "Art"
+  Expected: "Department 'Art' not found."
+  Actual:   
+  Result:   
+D-08 [M1] Add with an unknown parent
+  Input:    option 9 ; "Biology" ; parent "Nowhere"
+  Expected: Error naming unknown parent 'Nowhere'. Tree unchanged (option 11 same as D-02).
+  Actual:   
+  Result:   
+D-09 [M1] Add a duplicate name that differs by capitalization
+  Input:    option 9 ; "PHYSICS" ; parent "University"
+  Expected: Error naming duplicate department 'PHYSICS'. Tree unchanged.
+  Actual:   
+  Result:   
+D-10 [M1] Add a valid department, then check it
+  Input:    option 9 ; "Biology" ; parent "college of science" ; option 11
+  Expected: "Added department 'Biology'." Biology appears under College of Science, after Physics.
+  Actual:   
+  Result:   
+D-11 [M1] Preorder traversal (option 12)
+  Input:    option 12 on the sample tree
+  Expected: University -> College of Engineering -> Computer Science -> Electrical Engineering
+            -> College of Science -> Mathematics -> Physics
+  Actual:   
+  Result:   
+D-12 [M1] Load with bad records
+  Input:    ./campus testdata/tree_bad
+  Expected: Warnings with filename and line number for: first record not NONE, wrong field
+            count, empty field, unknown parent, duplicate name differing by capitalization.
+            Summary: "3 accepted, 6 rejected". Program continues to the menu.
+  Actual:   
+  Result:   
+D-13 [M1] Missing departments.txt
+  Input:    ./campus testdata/tree_missing   (folder has no departments.txt)
+  Expected: Error naming the file, treated as empty, "0 accepted, 0 rejected". No crash.
+  Actual:   
+  Result:   
+D-14 [M1] Invalid menu input, text at numeric prompts, blank line
+  Input:    "abc", blank line, "99", "-1"
+  Expected: Error each time, menu shown again, no crash, no infinite loop.
+  Actual:   
+  Result:   
+D-15 [M1] Names containing spaces, blank name, repeated operations after errors
+  Input:    option 9 ; "Computer Engineering" ; parent "College of Engineering" ; option 9 ; (blank)
+  Expected: Name with spaces accepted. Blank name shows an error and returns to the menu.
+  Actual:   
+  Result:   
+D-16 [Final] Postorder traversal (option 13)
+  Input:    option 13 on the sample tree
+  Expected: Computer Science -> Electrical Engineering -> College of Engineering -> Mathematics
+            -> Physics -> College of Science -> University
+  Actual:   
+  Result:   
+D-17 [Final] Level-order traversal (option 14)
+  Input:    option 14 on the sample tree
+  Expected: University -> College of Engineering -> College of Science -> Computer Science
+            -> Electrical Engineering -> Mathematics -> Physics
+  Actual:   
+  Result:   
+D-18 [Final] Department statistics, sample tree (option 15)
+  Input:    option 15
+  Expected: Total 7, Leaves 4, Height 2
+  Actual:   
+  Result:   
+D-19 [Final] Statistics, empty tree and root-only tree
+  Input:    option 15 on testdata/tree_empty and testdata/tree_root_only
+  Expected: Empty: total 0, leaves 0, height N/A. Root-only: total 1, leaves 1, height 0.
+  Actual:   
+  Result:   
+D-20 [Final] Duplicate names differing by capitalization in the file
+  Input:    ./campus testdata/tree_bad
+  Expected: "Science|University" and "science|University" rejected as duplicates of the
+            accepted "SCIENCE"; the stored spelling stays "SCIENCE" (option 11).
+  Actual:   
+  Result:   
+D-21 [Final] Windows line endings, extra whitespace, "#" inside a name
+  Input:    ./campus testdata/tree_crlf
+  Expected: All records accepted, no stray \r in names, "Room #5 Dept" kept as a name.
+  Actual:   
+  Result:   
+D-22 [Final] Empty tree with every department option
+  Input:    ./campus testdata/tree_empty ; options 10, 11, 12, 13, 14, 15
+  Expected: Each shows a clear empty-tree message (stats: 0, 0, N/A). No crash.
+  Actual:   
+  Result:   
+ 
