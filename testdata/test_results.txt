@@ -154,9 +154,6 @@ T17 Repeated operation after an error
 
 -----------------------------------------------------------------------------------------------
 
-
-SMART CAMPUS - TEST RESULTS (Member A: facilities, hash table, ID search) - MILESTONE 1
-
 SMART CAMPUS - TEST RESULTS (Member A: facilities, hash table, ID search) - MILESTONE 1
 
 LOADING
