@@ -165,3 +165,136 @@ SMART CAMPUS - TEST RESULTS (Member C: department tree, add/search, hierarchy, p
 
 
 -----------------------------------------------------------------------------------------------
+DEPARTMENT LOADING
+-----------------------------------------------------------------------------------------------
+T1  Sample departments.txt loads
+    Input:    testdata/case0_sample
+    Expected: departments.txt 7 accepted, 0 rejected
+    Actual:
+    Pass/Fail:
+ 
+T2  Bad records (first record not NONE, wrong field count, empty field, unknown parent, duplicate names)
+    Input:    testdata/tree_bad
+    Expected: warnings (filename, line number, reason) for lines 2, 5, 6, 8, 9, 10; first record rejected
+              because its parent is not NONE; 3 accepted (University, Engineering, SCIENCE),
+              6 rejected; "Science" and "science" rejected as duplicates of SCIENCE; the program
+              continues to the menu
+    Actual:
+    Pass/Fail:
+ 
+T3  Missing file
+    Input:    testdata/tree_missing (has no departments.txt)
+    Expected: error naming departments.txt, "0 accepted, 0 rejected", no crash;
+              menu 8 shows the empty-tree message
+    Actual:
+    Pass/Fail:
+ 
+T4  Windows line endings, extra whitespace, '#' inside a name (extra test)
+    Input:    testdata/tree_crlf
+    Expected: departments.txt 3 accepted, 0 rejected (University, College A, "Room #5 Dept");
+              names print without stray spaces or \r
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+DEPARTMENT TREE: EMPTY AND ROOT-ONLY
+-----------------------------------------------------------------------------------------------
+T5  Empty tree, add the root without a parent prompt
+    Input:    testdata/tree_empty, 8, then 6, "Campus", then 8
+    Expected: first 8 shows the empty-tree message; 6 asks only for a name (no parent prompt) and
+              prints "Added root department 'Campus'."; second 8 shows Campus
+    Actual:
+    Pass/Fail:
+ 
+T6  Root-only tree
+    Input:    testdata/tree_root_only, 8, 9
+    Expected: 8 shows only University; 9 shows University
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+DEPARTMENT SEARCH
+-----------------------------------------------------------------------------------------------
+T7  Search for the root (different capitalization, outer spaces)
+    Input:    testdata/case0_sample, 7, "  university  "
+    Expected: Department: University; Parent: None; Direct children: 2; Depth: 0
+    Actual:
+    Pass/Fail:
+ 
+T8  Search for a non-root department
+    Input:    testdata/case0_sample, 7, PHYSICS
+    Expected: Department: Physics; Parent: College of Science; Direct children: 0; Depth: 2
+    Actual:
+    Pass/Fail:
+ 
+T9  Search for a missing department
+    Input:    testdata/case0_sample, 7, Art
+    Expected: "Department 'Art' not found."; return to the menu
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+ADD DEPARTMENT
+-----------------------------------------------------------------------------------------------
+T10 Add with an unknown parent
+    Input:    testdata/case0_sample, 6, Biology, Nowhere, then 8
+    Expected: error naming unknown parent 'Nowhere'; tree unchanged (8 matches the sample hierarchy)
+    Actual:
+    Pass/Fail:
+ 
+T11 Add a duplicate name that differs by capitalization
+    Input:    testdata/case0_sample, 6, PHYSICS, University, then 8
+    Expected: error naming duplicate department 'PHYSICS'; tree unchanged
+    Actual:
+    Pass/Fail:
+ 
+T12 Add a valid department, parent typed in lowercase
+    Input:    testdata/case0_sample, 6, Biology, "college of science", then 8
+    Expected: "Added department 'Biology'."; Biology appears under College of Science after Physics
+              (8 spaces of indent), parent spelling "College of Science" kept
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+HIERARCHY AND PREORDER
+-----------------------------------------------------------------------------------------------
+T13 Display department hierarchy (menu 8)
+    Input:    testdata/case0_sample, 8
+    Expected: University
+                  College of Engineering
+                      Computer Science
+                      Electrical Engineering
+                  College of Science
+                      Mathematics
+                      Physics
+              (4 spaces of indent per depth)
+    Actual:
+    Pass/Fail:
+ 
+T14 Preorder traversal (menu 9)
+    Input:    testdata/case0_sample, 9
+    Expected: University -> College of Engineering -> Computer Science -> Electrical Engineering
+              -> College of Science -> Mathematics -> Physics (no indentation)
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+MENU AND INPUT
+-----------------------------------------------------------------------------------------------
+T15 Invalid menu input and text at numeric prompts
+    Input:    testdata/case0_sample, abc, (press Enter), 99, -1
+    Expected: an error each time, the menu is shown again, no crash, no infinite loop
+    Actual:
+    Pass/Fail:
+ 
+T16 Names with spaces, blank name, repeated operations after errors
+    Input:    testdata/case0_sample, 6, "Computer Engineering", "College of Engineering",
+              then 6, (press Enter), then 7, "computer engineering"
+    Expected: name with spaces accepted; blank name shows "name cannot be blank" and returns to the
+              menu; the search then finds Computer Engineering (Parent: College of Engineering,
+              Direct children: 0, Depth: 2)
+    Actual:
+    Pass/Fail:
+ 
+-----------------------------------------------------------------------------------------------
+ 
