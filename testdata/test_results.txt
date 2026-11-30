@@ -157,6 +157,80 @@ T17 Repeated operation after an error
 
 SMART CAMPUS - TEST RESULTS (Member A: facilities, hash table, ID search) - MILESTONE 1
 
+SMART CAMPUS - TEST RESULTS (Member A: facilities, hash table, ID search) - MILESTONE 1
+
+LOADING
+
+T1 Sample facilities.txt loads Input: testdata/case0_sample Expected: facilities.txt 10 accepted, 0 rejected Actual: facilities.txt 10 accepted, 0 rejected Pass/Fail: Pass
+
+T2 Blank lines, comments, too few / too many fields Input: testdata/case1_facilities Expected: Blank and comment lines skipped; records with incorrect field counts rejected with warnings identifying line numbers; valid records accepted Actual: Blank and comment lines skipped; records with incorrect field counts rejected with warnings identifying line numbers; valid records accepted Pass/Fail: Pass
+
+T3 Missing file Input: testdata/case2_missing_facilities (has no facilities.txt) Expected: Error naming facilities.txt, "0 accepted, 0 rejected", no crash; facility database remains empty Actual: Error naming facilities.txt, "0 accepted, 0 rejected", no crash; facility database remains empty Pass/Fail: Pass
+
+T4 Duplicate facility IDs differing by capitalization/whitespace Input: testdata/case3_dup_facilities Expected: Duplicate IDs rejected after normalization; first record kept (F001); valid records accepted Actual: Duplicate IDs rejected after normalization; first record kept (F001); valid records accepted Pass/Fail: Pass
+
+T5 Invalid facility IDs Input: testdata/case4_bad_facilities Expected: IDs such as F01, F0000, ABC1 and F0A1 rejected; valid IDs accepted Actual: Invalid IDs rejected; valid IDs accepted Pass/Fail: Pass
+
+T6 Empty required fields Input: Facility records with an empty ID, name, building, or category Expected: Records rejected with "empty required field" Actual: Records rejected with "empty required field" Pass/Fail: Pass
+
+T7 Windows line endings and extra whitespace (extra test) Input: testdata/case5_facilities_crlf Expected: Valid facilities accepted; names and IDs printed without stray spaces or \r Actual: Valid facilities accepted; names and IDs printed without stray spaces or \r Pass/Fail: Pass
+
+HASH TABLE
+
+T8 Hash table initialization Input: testdata/case0_sample Expected: Hash capacity 17; 10 entries; 0 collisions Actual: Hash capacity 17; 10 entries; 0 collisions Pass/Fail: Pass
+
+T9 Hash collision handling Input: testdata/caseA_collisions Expected: Multiple facility IDs hashing to the same bucket handled correctly using separate chaining; no valid records lost Actual: Colliding facility IDs stored and retrieved correctly Pass/Fail: Pass
+
+T10 Duplicate ID insertion Input: Insert F001 twice Expected: First insertion accepted; second insertion rejected as duplicate; only one hash entry retained Actual: First insertion accepted; second insertion rejected as duplicate; only one hash entry retained Pass/Fail: Pass
+
+T11 Hash table statistics Input: testdata/case0_sample Expected: Capacity 17; Entries 10; Collisions 0 Actual: Capacity 17; Entries 10; Collisions 0 Pass/Fail: Pass
+
+FACILITY SEARCH
+
+T12 Search by existing facility ID Input: testdata/case0_sample, search F001 Expected: Main Reading Room | Library | Library Actual: Main Reading Room | Library | Library Pass/Fail: Pass
+
+T13 Search by another existing facility ID Input: testdata/case0_sample, search F010 Expected: Research Help Desk | Library | Library Actual: Research Help Desk | Library | Library Pass/Fail: Pass
+
+T14 Search with an unknown facility ID Input: testdata/case0_sample, search F999 Expected: "Facility F999 not found." Actual: "Facility F999 not found." Pass/Fail: Pass
+
+T15 Search ID with different capitalization and outer spaces Input: testdata/case0_sample, search " f002 " Expected: ID normalized to F002; facility found correctly Actual: ID normalized to F002; facility found correctly Pass/Fail: Pass
+
+T16 Search with an invalid ID Input: testdata/case0_sample, search F01 Expected: Invalid facility ID format message; no crash Actual: Invalid facility ID format message; no crash Pass/Fail: Pass
+
+FACILITY NAME AND CATEGORY SEARCH
+
+T17 Search by existing facility name Input: testdata/case0_sample, search Main Reading Room Expected: F001 displayed; Matches: 1 Actual: F001 displayed; Matches: 1 Pass/Fail: Pass
+
+T18 Search facility names with different capitalization Input: testdata/case0_sample, search "computer lab a" Expected: F004 displayed; Matches: 1 Actual: F004 displayed; Matches: 1 Pass/Fail: Pass
+
+T19 Search for duplicate facility names Input: testdata/case0_sample, search Room 101 Expected: F005 (Engineering Building) and F007 (Business Building); Matches: 2 Actual: F005 (Engineering Building) and F007 (Business Building); Matches: 2 Pass/Fail: Pass
+
+T20 Search for an unknown facility name Input: testdata/case0_sample, search Unknown Room Expected: "No facilities found with that name."; Matches: 0 Actual: "No facilities found with that name."; Matches: 0 Pass/Fail: Pass
+
+T21 Search by Classroom category Input: testdata/case0_sample, search Classroom Expected: F005 and F007 displayed; Matches: 2 Actual: F005 and F007 displayed; Matches: 2 Pass/Fail: Pass
+
+T22 Search by Computer Lab category Input: testdata/case0_sample, search Computer Lab Expected: F004 and F006 displayed; Matches: 2 Actual: F004 and F006 displayed; Matches: 2 Pass/Fail: Pass
+
+T23 Search category with different capitalization Input: testdata/case0_sample, search recreation Expected: F008 displayed; Matches: 1 Actual: F008 displayed; Matches: 1 Pass/Fail: Pass
+
+T24 Search for an unknown category Input: testdata/case0_sample, search Unknown Expected: "No facilities found in that category."; Matches: 0 Actual: "No facilities found in that category."; Matches: 0 Pass/Fail: Pass
+
+T25 Blank name or category search Input: Press Enter without entering a name or category Expected: "Error: name cannot be blank." or "Error: category cannot be blank." Actual: Appropriate blank name or category error displayed Pass/Fail: Pass
+
+FACILITY DISPLAY AND CATEGORY REPORT
+
+T26 Display all facilities Input: testdata/case0_sample, select display all Expected: All 10 facilities displayed in file order; Total facilities: 10 Actual: All 10 facilities displayed in file order; Total facilities: 10 Pass/Fail: Pass
+
+T27 Facility category report Input: testdata/case0_sample, select category report Expected: Category counts: Library: 2 Tutoring Center: 1 Student Services Office: 1 Computer Lab: 2 Classroom: 2 Recreation: 1 Total facilities: 10 Actual: Same category counts as expected; Total facilities: 10 Pass/Fail: Pass
+
+T28 Category percentages Input: testdata/case0_sample, select category report Expected: Library 20.0%; Tutoring Center 10.0%; Student Services Office 10.0%; Computer Lab 20.0%; Classroom 20.0%; Recreation 10.0%; Total: 100.0% Actual: Same category percentages as expected; Total: 100.0% Pass/Fail: Pass
+
+REPEATED OPERATIONS
+
+T29 Search after an unsuccessful ID search Input: testdata/case0_sample, search F999, then F001 Expected: F999 not found; subsequent F001 search works normally Actual: F999 not found; subsequent F001 search works normally Pass/Fail: Pass
+
+T30 Search after an unsuccessful name search Input: testdata/case0_sample, search Unknown Room, then Main Reading Room Expected: No match for Unknown Room; subsequent search finds F001 Actual: No match for Unknown Room; subsequent search finds F001 Pass/Fail: Pass
+
 
 -----------------------------------------------------------------------------------------------
 
